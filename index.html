@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Travique — Smart Travel Planner</title>
+    <meta name="description"
+        content="Travique is a premium smart travel planner with luxury destinations, dynamic packages, favorites, booking, and planner tools." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Scroll progress -->
+    <div id="scrollProgress"></div>
+
+    <!-- Premium loading screen -->
+    <div class="loader-screen" id="loaderScreen" aria-hidden="true">
+        <div class="loader-inner">
+            <div class="loader-plane-wrap">
+                <i class="fa-solid fa-plane loader-plane"></i>
+                <div class="loader-orbit"></div>
+            </div>
+            <h1>Travique</h1>
+            <p>Preparing your luxury journey</p>
+            <div class="loader-line"><span></span></div>
+        </div>
+    </div>
+
+    <!-- Floating particles background -->
+    <div class="page-noise"></div>
+    <div class="particles" id="particles"></div>
+    <div class="ambient ambient-1"></div>
+    <div class="ambient ambient-2"></div>
+    <div class="ambient ambient-3"></div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Back to top button -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Destination details modal -->
+    <div class="modal-overlay" id="detailsModal" aria-hidden="true">
+        <div class="modal modal-xl">
+            <button class="modal-close" data-close-modal="detailsModal" aria-label="Close details modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="details-modal-content" id="detailsModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Booking modal -->
+    <div class="modal-overlay" id="bookingModal" aria-hidden="true">
+        <div class="modal modal-lg">
+            <button class="modal-close" data-close-modal="bookingModal" aria-label="Close booking modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="booking-modal-layout">
+                <div class="booking-modal-header">
+                    <div>
+                        <span class="eyebrow">Luxury Reservation</span>
+                        <h2>Book Your Premium Escape</h2>
+                        <p>Complete your booking with smart pricing, elegant planning, and premium support.</p>
+                    </div>
+                    <div class="booking-badge"><i class="fa-solid fa-crown"></i> Concierge Ready</div>
+                </div>
+
+                <div class="booking-grid">
+                    <form class="booking-form" id="bookingForm">
+                        <input type="hidden" id="bookingPackageId" />
+                        <div class="form-grid two-col">
+                            <div class="input-group">
+                                <label for="bookingName">Full Name</label>
+                                <input type="text" id="bookingName" placeholder="Enter your full name" />
+                            </div>
+                            <div class="input-group">
+                                <label for="bookingEmail">Email Address</label>
+                                <input type="email" id="bookingEmail" placeholder="you@example.com" />
+                            </div>
+                        </div>
+
+                        <div class="form-grid two-col">
+                            <div class="input-group">
+                                <label for="bookingDate">Travel Date</label>
+                                <input type="date" id="bookingDate" />
+                            </div>
+                            <div class="input-group">
+                                <label for="travelerCount">Travelers</label>
+                                <div class="traveler-selector">
+                                    <button type="button" class="traveler-btn" id="decreaseTravelers">-</button>
+                                    <input type="number" id="travelerCount" min="1" max="12" value="2" />
+                                    <button type="button" class="traveler-btn" id="increaseTravelers">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-grid two-col">
+                            <div class="input-group">
+                                <label for="roomType">Suite Preference</label>
+                                <select id="roomType">
+                                    <option value="1">Deluxe Suite</option>
+                                    <option value="1.35">Ocean View Suite</option>
+                                    <option value="1.65">Presidential Suite</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="transferOption">Airport Transfer</label>
+                                <select id="transferOption">
+                                    <option value="0">Standard Included</option>
+                                    <option value="180">Private Chauffeur (+$180)</option>
+                                    <option value="420">Luxury Limousine (+$420)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="specialRequest">Special Requests</label>
+                            <textarea id="specialRequest" rows="4"
+                                placeholder="Private yacht dinner, anniversary setup, wellness package, etc."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block ripple">Confirm Booking</button>
+                    </form>
+
+                    <aside class="booking-summary glass-card">
+                        <h3>Booking Summary</h3>
+                        <div id="bookingSummaryContent">
+                            <p>Select a package to see your live summary.</p>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="site-header" id="siteHeader">
+        <nav class="navbar container">
+            <a href="#home" class="brand">
+                <span class="brand-mark"><i class="fa-solid fa-compass"></i></span>
+                <span class="brand-text">Travique</span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="nav-links" id="navLinks">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#destinations" class="nav-link">Destinations</a>
+                <a href="#packages" class="nav-link">Packages</a>
+                <a href="#planner" class="nav-link">Planner</a>
+                <a href="#reviews" class="nav-link">Reviews</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+
+            <div class="nav-actions">
+
+                <select id="currencySelector" class="currency-select">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="INR">INR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="AED">AED</option>
+                    <option value="JPY">JPY</option>
+                </select>
+
+                <button class="icon-btn" id="themeToggle" aria-label="Toggle dark light mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero -->
+        <section class="hero-section" id="home">
+            <div class="hero-backdrop">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80"
+                    alt="Luxury travel backdrop" />
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="container hero-grid">
+                <div class="hero-copy reveal">
+                    <span class="eyebrow">Luxury Travel Reimagined</span>
+                    <h1>Explore The World Smarter With Travique</h1>
+                    <p>Plan luxurious adventures, discover dream destinations, and organize your trips effortlessly.</p>
+                    <div class="typing-wrap">
+                        <span class="typing-prefix">Designed for</span>
+                        <span class="typing-text" id="typingText"></span>
+                    </div>
+
+                    <div class="hero-search glass-card">
+                        <div class="search-main">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input type="text" id="heroSearchInput"
+                                placeholder="Search dream destinations, experiences, hotels..." />
+                            <button class="btn btn-primary ripple" id="heroSearchBtn">Explore Now</button>
+                        </div>
+                        <div class="quick-tags">
+                            <button class="tag-pill">Maldives</button>
+                            <button class="tag-pill">Tokyo</button>
+                            <button class="tag-pill">Swiss Alps</button>
+                            <button class="tag-pill">Dubai</button>
+                        </div>
+                    </div>
+
+                    <div class="hero-actions">
+                        <a href="#destinations" class="btn btn-primary ripple">Explore Now</a>
+                        <a href="#planner" class="btn btn-secondary ripple">Plan My Trip</a>
+                    </div>
+
+                    <div class="hero-counters">
+                        <div class="counter-card glass-card reveal">
+                            <h3 data-counter="500">0</h3>
+                            <p>Destinations</p>
+                        </div>
+                        <div class="counter-card glass-card reveal">
+                            <h3 data-counter="10000">0</h3>
+                            <p>Travelers</p>
+                        </div>
+                        <div class="counter-card glass-card reveal">
+                            <h3 data-counter="250">0</h3>
+                            <p>Premium Hotels</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-side reveal">
+                    <div class="floating-booking-card glass-card floating-card">
+                        <div class="floating-card-head">
+                            <div>
+                                <span class="eyebrow">Smart Booking Snapshot</span>
+                                <h3>Premium Escape</h3>
+                            </div>
+                            <span class="pill-success">Live</span>
+                        </div>
+                        <div class="booking-preview-image">
+                            <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80"
+                                alt="Luxury suite preview" />
+                        </div>
+                        <div class="booking-preview-body">
+                            <div class="info-row">
+                                <span>Destination</span>
+                                <strong>Santorini, Greece</strong>
+                            </div>
+                            <div class="info-row">
+                                <span>Departure</span>
+                                <strong>12 Aug 2026</strong>
+                            </div>
+                            <div class="info-row">
+                                <span>Duration</span>
+                                <strong>7 Nights</strong>
+                            </div>
+                            <div class="info-row highlight-row">
+                                <span>Total</span>
+                                <strong>$4,890</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="floating-chip chip-one"><i class="fa-solid fa-plane-up"></i> Concierge Flight Sync</div>
+                    <div class="floating-chip chip-two"><i class="fa-solid fa-hotel"></i> Premium Stay Match</div>
+                    <div class="floating-chip chip-three"><i class="fa-solid fa-earth-europe"></i> AI Route Suggestions
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Destinations -->
+        <section class="section" id="destinations">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="eyebrow">Curated Destinations</span>
+                    <h2>Discover Signature Journeys</h2>
+                    <p>Explore world-class escapes filtered by mood, budget, rating, and travel style.</p>
+                </div>
+
+                <div class="filter-panel glass-card reveal">
+                    <div class="filter-grid">
+                        <div class="input-group">
+                            <label for="destinationSearch">Search Destinations</label>
+                            <input type="text" id="destinationSearch" placeholder="Search Paris, Bali, Tokyo..." />
+                        </div>
+                        <div class="input-group">
+                            <label for="budgetFilter">Budget</label>
+                            <select id="budgetFilter">
+                                <option value="all">All Budgets</option>
+                                <option value="budget">Budget Friendly</option>
+                                <option value="mid">Mid Premium</option>
+                                <option value="luxury">Luxury</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="ratingFilter">Minimum Rating</label>
+                            <select id="ratingFilter">
+                                <option value="all">All Ratings</option>
+                                <option value="4">4.0+</option>
+                                <option value="4.5">4.5+</option>
+                                <option value="4.8">4.8+</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="continentFilter">Continent</label>
+                            <select id="continentFilter">
+                                <option value="all">All Continents</option>
+                                <option value="Europe">Europe</option>
+                                <option value="Asia">Asia</option>
+                                <option value="North America">North America</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="tripTypeFilter">Trip Type</label>
+                            <select id="tripTypeFilter">
+                                <option value="all">All Types</option>
+                                <option value="Romantic">Romantic</option>
+                                <option value="Adventure">Adventure</option>
+                                <option value="Luxury">Luxury</option>
+                                <option value="Urban">Urban</option>
+                                <option value="Wellness">Wellness</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="sortFilter">Sort By</label>
+                            <select id="sortFilter">
+                                <option value="popular">Popularity</option>
+                                <option value="priceAsc">Low to High Price</option>
+                                <option value="priceDesc">High to Low Price</option>
+                                <option value="ratingDesc">Best Rating</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="destinations-grid" id="destinationsGrid">
+                    <!-- Skeleton cards / dynamic cards -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Favorites -->
+        <section class="section section-alt" id="favoritesSection">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="eyebrow">Saved Journeys</span>
+                    <h2>Your Favorite Destinations</h2>
+                    <p>Shortlist dream getaways and keep them synchronized across sessions.</p>
+                </div>
+                <div class="favorites-grid" id="favoritesGrid"></div>
+            </div>
+        </section>
+
+        <!-- Packages -->
+        <section class="section" id="packages">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="eyebrow">Premium Collection</span>
+                    <h2>Luxury Travel Packages</h2>
+                    <p>Signature itineraries crafted with private transfers, elegant stays, curated dining, and
+                        concierge-led experiences.</p>
+                </div>
+                <div class="packages-grid" id="packagesGrid"></div>
+            </div>
+        </section>
+
+        <!-- Planner -->
+        <section class="section section-alt" id="planner">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="eyebrow">Smart Organizer</span>
+                    <h2>Personal Trip Planner</h2>
+                    <p>Build your itinerary, budget smartly, save notes, manage essentials, and track your travel
+                        readiness in real time.</p>
+                </div>
+
+                <div class="planner-layout">
+                    <div class="planner-column reveal">
+                        <div class="planner-card glass-card">
+                            <h3><i class="fa-solid fa-pen-nib"></i> Trip Notes</h3>
+                            <textarea id="tripNotes" rows="7"
+                                placeholder="Add your ideas, reservations, restaurants, hidden gems, or VIP requests..."></textarea>
+                            <button class="btn btn-primary ripple" id="saveNotesBtn">Save Notes</button>
+                        </div>
+
+                        <div class="planner-card glass-card">
+                            <h3><i class="fa-solid fa-calendar-days"></i> Travel Dates</h3>
+                            <div class="form-grid two-col">
+                                <div class="input-group">
+                                    <label for="startDate">Start Date</label>
+                                    <input type="date" id="startDate" />
+                                </div>
+                                <div class="input-group">
+                                    <label for="endDate">End Date</label>
+                                    <input type="date" id="endDate" />
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary ripple" id="saveDatesBtn">Save Dates</button>
+                        </div>
+                    </div>
+
+                    <div class="planner-column reveal">
+                        <div class="planner-card glass-card">
+                            <h3><i class="fa-solid fa-list-check"></i> Travel Checklist</h3>
+                            <div class="add-inline">
+                                <input type="text" id="checklistInput"
+                                    placeholder="Add passport, camera, visa documents..." />
+                                <button class="icon-btn solid" id="addChecklistBtn"><i
+                                        class="fa-solid fa-plus"></i></button>
+                            </div>
+                            <ul class="checklist" id="checklistItems"></ul>
+                            <button class="btn btn-secondary ripple" id="removeCompletedBtn">Remove Completed</button>
+                        </div>
+
+                        <div class="planner-card glass-card">
+                            <h3><i class="fa-solid fa-chart-line"></i> Trip Progress</h3>
+                            <div class="progress-card">
+                                <div class="progress-head">
+                                    <span>Readiness Score</span>
+                                    <strong id="progressValue">0%</strong>
+                                </div>
+                                <div class="progress-bar">
+                                    <span id="progressBarFill"></span>
+                                </div>
+                                <p id="progressHint">Add notes, dates, budget, and checklist items to build your plan.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="planner-column reveal">
+                        <div class="planner-card glass-card">
+                            <h3><i class="fa-solid fa-wallet"></i> Budget Planner</h3>
+                            <div class="form-grid two-col">
+                                <div class="input-group">
+                                    <label for="budgetFlight">Flights</label>
+                                    <input type="number" id="budgetFlight" min="0" placeholder="1200" />
+                                </div>
+                                <div class="input-group">
+                                    <label for="budgetStay">Stay</label>
+                                    <input type="number" id="budgetStay" min="0" placeholder="2400" />
+                                </div>
+                                <div class="input-group">
+                                    <label for="budgetFood">Dining</label>
+                                    <input type="number" id="budgetFood" min="0" placeholder="600" />
+                                </div>
+                                <div class="input-group">
+                                    <label for="budgetActivities">Experiences</label>
+                                    <input type="number" id="budgetActivities" min="0" placeholder="900" />
+                                </div>
+                            </div>
+                            <button class="btn btn-primary ripple" id="saveBudgetBtn">Update Budget</button>
+                            <div class="budget-total">
+                                <span>Total Estimated Budget</span>
+                                <strong id="budgetTotal">$0</strong>
+                            </div>
+                        </div>
+
+                        <div class="planner-card glass-card mini-stats">
+                            <div class="mini-stat">
+                                <span>Checklist Items</span>
+                                <strong id="plannerChecklistCount">0</strong>
+                            </div>
+                            <div class="mini-stat">
+                                <span>Travel Days</span>
+                                <strong id="plannerDaysCount">0</strong>
+                            </div>
+                            <div class="mini-stat">
+                                <span>Saved Notes</span>
+                                <strong id="plannerNotesStatus">No</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="section" id="reviews">
+            <div class="container">
+                <div class="section-heading reveal">
+                    <span class="eyebrow">Travel Stories</span>
+                    <h2>What Our Travelers Say</h2>
+                    <p>From island escapes to iconic city experiences, Travique travelers describe a seamless premium
+                        planning journey.</p>
+                </div>
+
+                <div class="testimonial-carousel glass-card reveal">
+                    <div class="testimonial-track" id="testimonialTrack"></div>
+                    <div class="carousel-dots" id="testimonialDots"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter -->
+        <section class="section section-alt" id="newsletter">
+            <div class="container">
+                <div class="newsletter-panel glass-card reveal">
+                    <div>
+                        <span class="eyebrow">Private Travel Journal</span>
+                        <h2>Get Curated Luxury Travel Inspiration</h2>
+                        <p>Receive destination drops, premium resort picks, seasonal offers, and insider planning ideas.
+                        </p>
+                    </div>
+                    <form class="newsletter-form" id="newsletterForm">
+                        <div class="input-group grow">
+                            <input type="email" id="newsletterEmail" placeholder="Enter your email address" />
+                        </div>
+                        <button type="submit" class="btn btn-primary ripple">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section class="section" id="contact">
+            <div class="container contact-layout">
+                <div class="contact-info reveal">
+                    <span class="eyebrow">Connect With Travique</span>
+                    <h2>Plan Your Next Signature Escape</h2>
+                    <p>Our travel specialists help turn dream itineraries into elegantly coordinated journeys.</p>
+
+                    <div class="contact-cards">
+                        <div class="contact-card glass-card">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <div>
+                                <h4>Headquarters</h4>
+                                <p>88 Aurora Avenue, Marina District, Singapore</p>
+                            </div>
+                        </div>
+                        <div class="contact-card glass-card">
+                            <i class="fa-solid fa-envelope"></i>
+                            <div>
+                                <h4>Email</h4>
+                                <p>hello@travique.travel</p>
+                            </div>
+                        </div>
+                        <div class="contact-card glass-card">
+                            <i class="fa-solid fa-phone-volume"></i>
+                            <div>
+                                <h4>Phone</h4>
+                                <p>+65 8888 2026</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="social-links">
+                        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" aria-label="X / Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <div class="contact-form-wrap glass-card reveal">
+                    <form id="contactForm" class="contact-form">
+                        <div class="form-grid two-col">
+                            <div class="input-group">
+                                <label for="contactName">Full Name</label>
+                                <input type="text" id="contactName" placeholder="Your name" />
+                            </div>
+                            <div class="input-group">
+                                <label for="contactEmail">Email Address</label>
+                                <input type="email" id="contactEmail" placeholder="your@email.com" />
+                            </div>
+                        </div>
+
+                        <div class="form-grid two-col">
+                            <div class="input-group">
+                                <label for="contactDestination">Destination Interest</label>
+                                <select id="contactDestination">
+                                    <option value="">Select destination</option>
+                                    <option value="Paris">Paris</option>
+                                    <option value="Bali">Bali</option>
+                                    <option value="Dubai">Dubai</option>
+                                    <option value="Switzerland">Switzerland</option>
+                                    <option value="Tokyo">Tokyo</option>
+                                    <option value="Maldives">Maldives</option>
+                                    <option value="Santorini">Santorini</option>
+                                    <option value="New York">New York</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="contactBudget">Approx. Budget</label>
+                                <select id="contactBudget">
+                                    <option value="">Select range</option>
+                                    <option value="2000 - 5000">$2,000 - $5,000</option>
+                                    <option value="5000 - 10000">$5,000 - $10,000</option>
+                                    <option value="10000+">$10,000+</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="contactMessage">Tell Us About Your Trip</label>
+                            <textarea id="contactMessage" rows="6"
+                                placeholder="Desired dates, number of travelers, style, must-have experiences..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block ripple">Send Inquiry</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="#home" class="brand">
+                    <span class="brand-mark"><i class="fa-solid fa-compass"></i></span>
+                    <span class="brand-text">Travique</span>
+                </a>
+                <p>Smart Travel Planner for premium escapes, cinematic journeys, and seamless luxury coordination.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <a href="#home">Home</a>
+                <a href="#destinations">Destinations</a>
+                <a href="#packages">Packages</a>
+                <a href="#planner">Planner</a>
+            </div>
+
+            <div class="footer-col">
+                <h4>Travel Categories</h4>
+                <a href="#">Island Retreats</a>
+                <a href="#">Urban Luxury</a>
+                <a href="#">Romantic Escapes</a>
+                <a href="#">Wellness Getaways</a>
+            </div>
+
+            <div class="footer-col footer-newsletter">
+                <h4>Mini Newsletter</h4>
+                <form id="footerNewsletterForm">
+                    <input type="email" id="footerNewsletterEmail" placeholder="Email address" />
+                    <button type="submit" class="btn btn-secondary ripple">Join</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Travique — Smart Travel Planner. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
